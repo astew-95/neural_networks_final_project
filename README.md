@@ -49,10 +49,13 @@ versatile tasks for the GFlowNet in the future, with seamless integration into t
 
 You would also need to define molecule_reward.py in rewards/, analagous to `rewards/spin_reward.py`, for example:
 
+```
 """rewards/molecule_reward.py"""
 
 def log_reward(molecules, condition=None):
     # TOD0 : define log reward for molecule generation. 
+
+```
 
 Any Tasks that has a class inside tasks/ and a defined reward function should integrate seamlessly into this code and could be tested with cond_gfn, fno backbones, etc. 
 
