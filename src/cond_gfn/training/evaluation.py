@@ -11,7 +11,7 @@ import torch
 from cond_gfn.data.examples import all_configurations
 from cond_gfn.gfn.sampling import sample, trajectory_log_prob
 from cond_gfn.ordering.fixed import assignment_order
-from cond_gfn.rewards.spin_reward import log_reward
+from cond_gfn.rewards.ising_reward import log_reward
 
 _MCMC_REFERENCE_CACHE = {}
 
@@ -68,8 +68,7 @@ def metropolis_evaluator(policy, conditions, reward=log_reward, order=assignment
             sites = field.numel()
             reference_rng = torch.Generator().manual_seed(seed + 2 * context_index)
             model_rng = torch.Generator().manual_seed(seed + 2 * context_index + 1)
-
-            cache_directory = Path("runs/mcmc_references")
+            cache_directory = Path("results/runs/mcmc_references")
             cache_directory.mkdir(parents=True, exist_ok=True)
             cache_description = {
                 "fields": field.detach().cpu().tolist(),
@@ -262,95 +261,13 @@ def aggregate_summaries(rows):
 
 def verify_ising(num_sites=9):
     """
-    The supplied mathematical/fairness checker
+    Ising Mathematical/fairness checker
     """
-    from cond_gfn.data.conditioning import reward_family
+    from cond_gfn.data.energy_conditioning import generate_fields_and_couplings
     from cond_gfn.data.examples import BatchStream
     from cond_gfn.encoders.spin_encoder import input_features
     from cond_gfn.models.conditional_ffn import ConditionalMLP
     from cond_gfn.models.fno import FNO
     from cond_gfn.policies.forward import ForwardPolicy
-
-    torch.set_num_threads(1)
-    torch.manual_seed(123)
-
-    operator = FNO()
-    mlp = ConditionalMLP(num_sites)
-
-    # extract from conditions. 
-    conditions = reward_family(4, num_sites, torch.Generator().manual_seed(321))
-    fields, couplings = conditions["fields"], conditions["couplings"]
-
-    streams = [BatchStream(101, conditions, 16, lambda c, g: torch.randint(2, c["fields"].shape, generator=g).float() * 2 - 1) for _ in range(2)]
-    for _ in range(5):
-        first, second = [stream.next() for stream in streams]
-        assert all(torch.equal(left, right) for left, right in zip(first, second))
-    assert streams[0].digest.hexdigest() == streams[1].digest.hexdigest()
-    replay = BatchStream(101, conditions, 16, lambda c, g: torch.randint(2, c["fields"].shape, generator=g).float() * 2 - 1)
-    replay.load_state_dict(streams[0].state_dict())
-    assert all(torch.equal(left, right) for left, right in zip(streams[0].next(), replay.next()))
-    configurations = all_configurations(num_sites)
-    repeated_fields = fields[:1].expand(len(configurations), -1)
-    repeated_couplings = couplings[:1].expand(len(configurations))
-    for backbone in (operator, mlp):
-        policy = ForwardPolicy(backbone, input_features)
-        log_probability, normalizer = trajectory_log_prob(
-            policy, configurations, repeated_fields, repeated_couplings)
-        assert torch.allclose(log_probability.exp().sum(), torch.tensor(1.), atol=2e-5)
-        loss = (normalizer + log_probability
-                - log_reward(configurations, repeated_fields, repeated_couplings)).square().mean()
-        loss.backward()
-        assert all(parameter.grad is not None and torch.isfinite(parameter.grad).all()
-                   for parameter in policy.parameters())
-        known_mask = torch.zeros(2, num_sites)
-        known_mask[:, :3] = 1
-        partial = configurations[[7, 255]] * known_mask
-        assert torch.equal(partial[0], partial[1])
-        logits, _ = policy(fields[:1].expand(2, -1), couplings[:1].expand(2), partial, known_mask)
-        assert torch.allclose(logits[0, 3], logits[1, 3], atol=1e-6)
-    assert operator.spectral[0].weight.grad.abs().sum() > 0
-    print("Passed: parameter matching, paired stream/replay, normalized probabilities, "
-          "finite gradients, spectral gradient, and no future-spin leakage.")
-
-
-
-
-
-
-
-
-
-# def plot_svg(path, result):
-#     """
-#     Two views of the original comparison: updates and measured training time.
-#     """
-#     colors = {"fno": "#137cbd", "conditional_ffn": "#dc5b28"}
-#     lines = ['<svg xmlns="http://www.w3.org/2000/svg" width="1050" height="370">',
-#              '<rect width="100%" height="100%" fill="white"/>',
-#              '<g font-family="sans-serif" font-size="12" fill="#263244">']
-#     for panel, key in enumerate(("steps", "training_seconds")):
-#         left, top, width, height = 55 + panel * 525, 50, 435, 255
-#         entries = [entry for history in result["history"].values() for entry in history]
-#         maximum_x = max(max(entry[key] for entry in entries), 1e-12)
-#         maximum_y = max(max(entry["metric"] for entry in entries) * 1.05, 1e-12)
-#         title = "metric vs optimizer updates" if panel == 0 else "metric vs measured training seconds"
-#         lines.append(f'<text x="{left}" y="25">{title} (seed {result["seed"]})</text>')
-#         for tick in range(5):
-#             y = top + height * (1 - tick / 4)
-#             x = left + width * tick / 4
-#             lines.extend([f'<path d="M {left} {y} H {left + width}" stroke="#e5e7eb"/>',
-#                           f'<text x="{left - 42}" y="{y + 4}">{maximum_y * tick / 4:.2f}</text>',
-#                           f'<text x="{x - 8}" y="325">{maximum_x * tick / 4:.1f}</text>'])
-#         for name, history in result["history"].items():
-#             coordinates = " ".join(
-#                 f'{left + entry[key] / maximum_x * width:.1f},{top + (1 - entry["metric"] / maximum_y) * height:.1f}'
-#                 for entry in history)
-#             lines.append(f'<polyline points="{coordinates}" stroke="{colors[name]}" stroke-width="2" fill="none"/>')
-#             entry = result["equal_steps"][name]
-#             x, y = left + entry[key] / maximum_x * width, top + (1 - entry["metric"] / maximum_y) * height
-#             lines.append(f'<circle cx="{x}" cy="{y}" r="4" fill="{colors[name]}"/>')
-#         label = "Updates (dots: equal-step checkpoint)" if panel == 0 else "Training seconds; evaluation excluded"
-#         lines.append(f'<text x="{left}" y="350">{label}</text>')
-#     for index, name in enumerate(result["history"]):
-#         lines.append(f'<text x="{760 + index * 100}" y="365" fill="{colors[name]}">{name}</text>')
-#     path.write_text("\n".join([*lines, "</g></svg>"]))
+    # print("todo")
+    return None

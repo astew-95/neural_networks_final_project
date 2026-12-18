@@ -1,118 +1,6 @@
-# Conditional GFlowNet
+# Conditional GFlowNet and Neural Operators Code
 
-```
-cond_gfn/
-    README.md
-    pyproject.toml
-    .gitignore
-
-    configs/
-        default.yaml
-        experiments/
-            fixed_order_tb.yaml
-            random_order_db.yaml
-            random_permutation_tb.yaml
-            stochastic_assignment.yaml
-
-    src/
-        cond_gfn/
-            __init__.py
-            run.py
-
-            data/
-                examples.py
-                conditioning.py
-
-            tasks/
-                base.py
-                spin_assignment.py
-                molecule_generation.py
-
-            rewards/
-                spin_reward.py
-                molecule_reward.py
-
-            environments/
-                base.py
-                deterministic.py
-                stochastic.py
-
-            ordering/
-                fixed.py
-                random_site.py
-                random_permutation.py
-
-            encoders/
-                base.py
-                spin_encoder.py
-                molecule_encoder.py
-
-            models/
-                ffn.py
-                conditional_ffn.py
-                fno.py
-                heads.py
-
-            policies/
-                forward.py
-                backward.py
-
-            dynamics/
-                known.py
-                learned.py
-
-            gfn/
-                trajectories.py
-                sampling.py
-                flow_estimator.py
-                losses/
-                    trajectory_balance.py
-                    detailed_balance.py
-                    stochastic_balance.py
-
-            training/
-                trainer.py
-                evaluation.py
-                checkpoints.py
-
-            tracking/
-                run_logger.py
-                collect_metrics.py
-
-            setup/
-                build_experiment.py
-                validate_config.py
-
-    scripts/
-        train.py
-        evaluate.py
-        collect_results.py
-
-    tests/
-        test_task_contract.py
-        test_model_contract.py
-        test_ordering.py
-        test_forward_backward_probabilities.py
-        test_sampling.py
-        test_losses.py
-        test_stochastic_transitions.py
-        test_checkpoint_resume.py
-
-    data/
-        raw/
-        processed/
-
-    runs/
-        run_id/
-            config.yaml
-            metadata.json
-            metrics.jsonl
-            summary.json
-            checkpoints/
-            samples/
-            figures/
-```
-
+# Abstract
 
 ## Install and run
 
@@ -126,8 +14,7 @@ python -m cond_gfn.run verify
 python scripts/train.py --config configs/experiments/fixed_order_tb.yaml
 ```
 
-On Windows, activate with `.venv\Scripts\activate` instead. For a short run or a
-single backbone:
+On Windows, activate with `.venv\Scripts\activate` instead. To run train.py with a single backbone: 
 
 ```bash
 python scripts/train.py --steps 10 --seeds 7
@@ -135,35 +22,41 @@ python scripts/train.py --steps 10 --seeds 7 --backbones conditional_ffn
 python scripts/train.py --steps 10 --seeds 7 --backbones fno
 ```
 
-The `cond-gfn` command also supports `train`, `evaluate`, `collect`, and `verify`.
-To launch from another folder, pass `--project-root /path/to/cond_gfn`.
+To launch from another folder you can pass the argument `--project-root /path/to/cond_gfn`.
 Dependencies are declared in `pyproject.toml`; exact installed versions and the
-Git revision, when available, are saved with every run. No machine-specific paths
-are embedded in the source. The comparison intentionally remains CPU-only.
 
-## What moved where
 
-| Original component | New location |
-|---|---|
-| `reward_family` | `data/conditioning.py` |
-| `BatchStream`, `all_configurations` | `data/examples.py` |
-| `log_reward` | `rewards/spin_reward.py` |
-| `input_features` | `encoders/spin_encoder.py` |
-| `SpectralConv1d`, neural layers of `OperatorGFN` | `models/fno.py` and `models/heads.py` |
-| `ConditionalMLP`, parameter matching | `models/conditional_ffn.py` |
-| Original model calling convention | `policies/forward.py` |
-| Site sequence and legal spin updates | `ordering/fixed.py`, `tasks/spin_assignment.py` |
-| `trajectory_log_prob`, `sample` | `gfn/sampling.py` |
-| Trajectory-balance residual | `gfn/losses/trajectory_balance.py` |
-| `training_step`, paired/equal-time loop | `training/trainer.py` |
-| Exact evaluation, sampling benchmark, distribution export, SVG | `training/evaluation.py` |
-| Original checker | `training/evaluation.py::verify_ising` |
-| CLI and configuration loading | `run.py`, `setup/` |
+# About Tasks
 
-## Minimal component contracts
+I wanted to make the code as versatile as possible, perhaps generalizing to other tasks like molecule generation. 
+
+The **Base Class for the GFlowNet Task** is very simple, and can be extended to other tasks:
+
+```
+from typing import Protocol
+
+class AssignmentTask(Protocol):
+    def initial_state(self, batch_size): ...
+    def assign(self, spins, known_mask, site, values): ...
+    def is_terminal(self, known_mask): ...
+```
+
+Currently, Ising is the only task that has been implemented, however this base class allows for 
+versatile tasks for the GFlowNet in the future, with seamless integration into the code, including potentially molecule generation. 
+
+You would also need to define molecule_reward.py in rewards/, analagous to `rewards/spin_reward.py`, for example:
+
+"""rewards/molecule_reward.py"""
+
+def log_reward(molecules, condition=None):
+    # TOD0 : define log reward for molecule generation. 
+
+Any Tasks that has a class inside tasks/ and a defined reward function should integrate seamlessly into this code and could be tested with cond_gfn, fno backbones, etc. 
+
+# Implementation Notes
 
 * A context batch is `fields [batch, sites]` and `couplings [batch]`.
-* A task state is `spins [batch, sites]` and `known_mask [batch, sites]`.
+* A state is `spins [batch, sites]` and `known_mask [batch, sites]`.
   Unassigned spins are zero; assigned spins are -1 or +1. Task assignment updates
   those tensors in place and rejects reassigning a known site.
 * The encoder returns `[batch, 6, sites]`: fields, couplings, partial spins,
@@ -175,14 +68,9 @@ are embedded in the source. The comparison intentionally remains CPU-only.
 * An ordering function returns the same deterministic permutation of site indices
   for generation and scoring. The implemented order is `0, 1, ..., sites - 1`.
 * A log-reward function receives terminal spins and context, returning `[batch]`.
-* A scored trajectory carries terminal states, log PF, log PB, and empty-state
-  log Z. The loss consumes that container and terminal log rewards.
 
-The FNO and MLP retain their original layer names, initialization, six input
-channels, and output arithmetic. Their raw state dictionaries are available at
-`policy.backbone.state_dict()`. The policy wrapper adds a `backbone.` prefix in
-new whole-policy checkpoints. The normalizer is read at the empty prefix, exactly
-as before; intermediate normalizer outputs are not used as state flows.
+The FNO and MLP retain their original layer names, initialization, input
+channels, etc. Their raw state dictionaries are available at `policy.backbone.state_dict()`. 
 
 ## Training and comparisons
 
@@ -237,39 +125,10 @@ Collection writes `runs/summary.csv` and numeric mean/sample-standard-deviation
 statistics to `runs/summary.json`. Collect comparable configurations together;
 the collector does not group different experiment settings automatically.
 
-## Extension starters
+## Extensions
 
-All files in `dynamics/` and `environments/`, the unconditional `models/ffn.py`,
-and `rewards/molecule_reward.py` contain only documented TODO function shells.
+This code contains possible extensions for `dynamics/` and `environments/`
+and `rewards/molecule_reward.py`, which contain only documented TODO function shells.
 Molecule tasks/encoders, random ordering, detailed balance, intermediate state
-flows, and stochastic balance also remain TODOs. No stochastic-environment policy
-or transition implementation has been added. Current deterministic transitions
-live directly in the spin task; environment wrappers are future extension points.
-
-The three non-fixed experiment YAMLs are intentionally non-runnable examples.
-Configuration validation rejects these choices before producing run artifacts.
-To add an extension, implement its contract, register it in `build_experiment.py`,
-and update `validate_config.py`. Keep special cases in those components, rather
-than adding task-specific branches throughout the trainer.
-
-Random-site selection requires consistent forward/backward ordering probabilities.
-PB = 1 requires a unique predecessor, such as a fixed or episode-conditioned order.
-Detailed balance requires a state-flow estimator. Stochastic transitions require
-a dynamics-aware objective, not simply the current deterministic balance loss.
-
-All eight files in `tests/` are deliberately blank. The executable `verify`
-command retains the supplied fairness/mathematical checks and also checks batch
-stream continuation. Raw/processed data directories are reserved for future
-datasets; this Ising case generates its contexts in memory. Empty directories
-are included in the ZIP; Git does not track empty directories, and runtime code
-creates output folders as needed.
-
-## Migration validation
-
-Validated against both supplied original files on CPU: exact parameter
-initialization, matching hidden widths, generated contexts, minibatch values and
-SHA-256 digests, trajectory scores, seeded samples, evaluation metrics, and one
-Adam update all match. A temporary two-step paired run also checked equal-time
-extension, checkpoint restoration, standalone evaluation, result collection,
-sample/figure exports, and rejection of unfinished experiment configurations.
-Those temporary validation outputs are not included in this project.
+flows, and stochastic balance also remain TODOs. In the future, stochastic-environment policy
+or transition implementation could be easily added. 

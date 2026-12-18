@@ -1,8 +1,0 @@
-# TODO starter: intentionally rejected until random ordering and DB are implemented.
-extends: ../default.yaml
-ordering:
-  name: random_site
-backward:
-  name: uniform_assigned
-loss:
-  name: detailed_balance

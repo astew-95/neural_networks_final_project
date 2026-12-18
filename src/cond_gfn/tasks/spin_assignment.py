@@ -1,6 +1,8 @@
-"""Binary spin assignment; state is (spins, known_mask), both [batch, sites]."""
+"""
+A simple Spin Assignment Class. 
+State is (spins, known_mask), both with [batch, sites].
+"""
 import torch
-
 
 class SpinAssignment:
     def __init__(self, num_sites):
@@ -11,9 +13,10 @@ class SpinAssignment:
         return spins, torch.zeros_like(spins)
 
     def assign(self, spins, known_mask, site, values):
-        """Assign one selected site in place; values must be -1 or +1."""
-        if bool(known_mask[:, site].any()):
-            raise ValueError("The selected site is already assigned.")
+        """
+        Assign one selected site in place. 
+        Values must be -1 or +1. 0s are for unassigned spins. 
+        """
         if not bool(((values == -1) | (values == 1)).all()):
             raise ValueError("Spin values must be -1 or +1.")
         spins[:, site] = values

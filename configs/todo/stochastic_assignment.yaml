@@ -1,6 +1,0 @@
-# TODO starter: deterministic TB is not a stochastic-environment objective.
-extends: ../default.yaml
-environment:
-  name: stochastic
-loss:
-  name: stochastic_balance

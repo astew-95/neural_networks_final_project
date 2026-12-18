@@ -1,0 +1,55 @@
+device: cpu
+threads: 1
+seeds: [0]
+output_dir: results/runs/smoke_test_holdout
+
+task:
+  name: spin_assignment
+  num_sites: 9
+
+environment:
+  name: deterministic
+
+ordering:
+  name: fixed
+
+backward:
+  name: undo_last
+
+loss:
+  name: trajectory_balance
+
+data:
+  train_contexts: 2
+  test_contexts: 1
+  held_out_variables: [temperature]
+  allow_shared_contexts: false
+  temperature:
+    field: 0.1
+    coupling: 1.0
+    train: [1.5, 2.5]
+    test: [2.0]
+
+model:
+  backbones: [conditional_ffn, fno, ffn, fno2d]
+  conditional_ffn:
+    hidden_width: 128
+    second_width: 128
+  fno:
+    width: 24
+    modes: 4
+    layers: 2
+
+training:
+  independent_per_context: false
+  steps: 4
+  batch_size: 4
+  lr: 0.001
+  eval_every: 1
+  equal_time: false
+  max_steps: 4
+
+evaluation:
+  method: exact_enumeration
+  sample_count: 16
+  benchmark_repeats: 1

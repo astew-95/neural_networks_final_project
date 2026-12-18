@@ -1,4 +1,7 @@
-"""Recover grid-size results from saved best-validation model checkpoints.
+"""
+AI Generated Code to Recover grid-size results from runs that timed out. 
+
+Runs save best-validation model checkpoints.
 
 Save as scripts/recover.py and run with --run-dir pointing to the ORIGINAL run.
 Writes summary-recovered.json and comparison-recovered.yaml in that same folder.

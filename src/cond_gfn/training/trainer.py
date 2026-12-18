@@ -1,7 +1,7 @@
 import copy
 import time
 import torch
-from cond_gfn.data.examples import BatchStream, sample_spin_examples
+from cond_gfn.data.examples import BatchStream, sample_spins_uniform
 from cond_gfn.gfn.sampling import sample, score_trajectory
 from cond_gfn.models.conditional_ffn import parameter_count
 from cond_gfn.training.checkpoints import save_checkpoint
@@ -101,14 +101,11 @@ def train(experiment, config, logger):
         record(name)
         warm_model = copy.deepcopy(model)
         warm_optimizer = torch.optim.Adam(warm_model.parameters(), lr=settings["lr"])
-        # warm_stream = BatchStream( seed + 4,  experiment["train"],  settings["batch_size"],  sample_examples=sample_spin_examples,)
-        # for _ in range(5):
-        #     training_step(warm_model, warm_optimizer, warm_stream.next(), experiment["reward"], experiment["loss"], experiment["order"])
-        if experiment.get("grid_size_training", False): # This warms up every training size twice on the disposable model copy while preserving the original behavior for single-size experiments.
+        if experiment.get("grid_size_training", False): 
             warm_stream = experiment["make_stream"](seed + 4)
             warmup_steps = 2 * len(experiment["train"])
         else:
-            warm_stream = BatchStream(seed + 4, experiment["train"], settings["batch_size"], sample_examples=sample_spin_examples)
+            warm_stream = BatchStream(seed + 4, experiment["train"], settings["batch_size"], sample_examples=sample_spins_uniform)
             warmup_steps = 5
 
         for _ in range(warmup_steps):
@@ -132,12 +129,12 @@ def train(experiment, config, logger):
 
     budget = max(seconds.values())
     for name in models:
-        # continuation = BatchStream( seed + 3,  experiment["train"],  settings["batch_size"],  sample_examples=sample_spin_examples,)
+        # continuation = BatchStream( seed + 3,  experiment["train"],  settings["batch_size"],  sample_examples=sample_spins_uniform,)
         # continuation.load_state_dict(stream.state_dict())
         if experiment.get("grid_size_training", False):
             continuation = experiment["make_stream"](seed + 3)
         else:
-            continuation = BatchStream(seed + 3, experiment["train"], settings["batch_size"], sample_examples=sample_spin_examples)
+            continuation = BatchStream(seed + 3, experiment["train"], settings["batch_size"], sample_examples=sample_spins_uniform)
 
         continuation.load_state_dict(stream.state_dict())
         
@@ -205,9 +202,9 @@ def train(experiment, config, logger):
         export_distribution(samples_folder / "distribution.csv", models, experiment["held_out"]["fields"], experiment["held_out"]["couplings"], experiment["reward"], experiment["order"])
     
     logger.write("contexts.json", { split: {  name: values.tolist() for name, values in experiment[split].items() }  for split in ("train", "held_out")})
-    result = dict(seed=seed, shared_paired_batch_sha256=stream.digest.hexdigest(), equal_time_budget_seconds=budget, equal_steps=equal_steps,  final={name: history[name][-1] for name in models},  sampling_benchmark=benchmarks, history=history)
+    result = dict(seed=seed, equal_time_budget_seconds=budget, equal_steps=equal_steps,  final={name: history[name][-1] for name in models},  sampling_benchmark=benchmarks, history=history)
     logger.write("comparison.json", result)
-    summary = {"seed": seed, "wall_seconds": time.perf_counter() - started, "evaluation_seconds": evaluation_seconds, "paired_batch_sha256": stream.digest.hexdigest()}
+    summary = {"seed": seed, "wall_seconds": time.perf_counter() - started, "evaluation_seconds": evaluation_seconds}
     for name in models:
         summary[f"{name}_parameters"] = parameter_count(models[name])
         for phase in ("equal_steps", "final"):

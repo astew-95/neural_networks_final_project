@@ -1,6 +1,0 @@
-# TODO starter: implement order-conditioned state/trajectory bookkeeping first.
-extends: ../default.yaml
-ordering:
-  name: random_permutation
-backward:
-  name: undo_last

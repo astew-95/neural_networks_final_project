@@ -1,0 +1,61 @@
+device: cpu
+threads: 1
+seeds: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
+output_dir: results/runs/temp3x3
+
+task:
+  name: spin_assignment
+  num_sites: 9
+
+environment:
+  name: deterministic
+
+ordering:
+  name: fixed
+
+backward:
+  name: undo_last
+
+loss:
+  name: trajectory_balance
+
+data:
+  train_contexts: 6
+  test_contexts: 1
+  held_out_variables: [temperature]
+
+data:
+  train_contexts: 6
+  test_contexts: 3
+  held_out_variables: [temperature]
+
+  temperature:
+    field: 0.0
+    coupling: 1.0
+    train: [1.0, 1.5, 1.8, 2.2, 2.5, 3.0]
+    test: [1.6, 2.0, 2.3]
+
+model:
+  backbones: [fno, conditional_ffn]
+
+  fno:
+    width: 24
+    modes: 4
+    layers: 2
+    
+  conditional_ffn:
+    hidden_width: 128
+    second_width: 128
+
+training:
+  steps: 40000
+  batch_size: 4
+  lr: 0.001
+  eval_every: 2000
+  equal_time: false
+  max_steps: 100000
+
+evaluation:
+  method: exact_enumeration
+  sample_count: 16
+  benchmark_repeats: 1
