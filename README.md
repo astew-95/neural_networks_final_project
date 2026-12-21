@@ -32,6 +32,13 @@ bash scripts/run_config.sh  configs/smoke_test.yaml
 To run train.py with a single backbone using CLI arguments: 
 
 ```bash
+source .venv/bin/activate
+python scripts/train.py --config configs/smoke_test.yaml
+```
+
+Alternatively, 
+
+```bash
 python scripts/train.py --steps 10 --seeds 7
 python scripts/train.py --steps 10 --seeds 7 --backbones conditional_ffn
 python scripts/train.py --steps 10 --seeds 7 --backbones fno
