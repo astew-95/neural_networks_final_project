@@ -22,7 +22,7 @@ def log_reward(spins, fields, couplings, model_type="ising"):
         try:
             grid = spins.reshape(spins.shape[0], int(spins.shape[-1] ** 0.5), int(spins.shape[-1] ** 0.5))
         except:
-            raise SyntaxError(f"Incorrect Ising Shape. Unable to reshape spins of shape {spins.shape} into an NxN grid")
+            raise SyntaxError(f"Unable to reshape spins of shape {spins.shape} into an NxN grid")
         neighbor_products = grid * ( grid.roll(-1, dims=-1) + grid.roll(-1, dims=-2)) # counts neighbors across rolling edges 
         
         field_reward = (fields * spins).sum(-1)
