@@ -1,4 +1,6 @@
-"""Padding adapter for shared-size FFN GFlowNets; legacy classes stay unchanged."""
+"""
+Padding adapter for shared-size FFN GFlowNets.
+"""
 
 import math
 import torch
