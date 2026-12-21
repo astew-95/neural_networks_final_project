@@ -41,12 +41,7 @@ class FNO(nn.Module):
         hidden = self.lift(features)
         for spectral, local in zip(self.spectral, self.local):
             hidden = functional.gelu(spectral(hidden) + local(hidden))
-        # logits = self.policy(hidden).transpose(1, 2)
-        # # Original initialization offset; this is not the exact partition function.
-        # log_normalizer = self.partition(hidden.mean(-1)).squeeze(-1)
-        # return logits, log_normalizer + features.shape[-1] * math.log(2)
         logits = self.policy(hidden).transpose(1, 2)
-
         num_sites = features.shape[-1]
         correction = self.partition(hidden.mean(-1)).squeeze(-1)
 
