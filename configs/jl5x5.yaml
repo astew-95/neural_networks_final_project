@@ -1,6 +1,4 @@
-# 5x5 local backup; save as configs/local/on_policy_local_backup.yaml.
-# Requires on-policy training_step and the evaluation variable fix.
-# Runtime target is 30 minutes; no wall-clock limit is enforced.
+# A 5x5 J / h holdout run.
 device: cpu
 threads: 1
 seeds:
