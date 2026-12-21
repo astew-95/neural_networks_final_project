@@ -140,7 +140,7 @@ trusted checkpoints because Python RNG state requires pickle-compatible loading.
 
 ## Evaluation
 
-Evaluate a checkpoint using its saved configuration and original held-out data:
+Evaluate a checkpoint using its saved configuration:
 
 ```bash
 python scripts/evaluate.py --checkpoint runs/RUN_ID/checkpoints/fno_final.pt
