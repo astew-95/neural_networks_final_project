@@ -41,7 +41,7 @@ To launch from another folder you can pass the argument `--project-root /path/to
 Dependencies are declared in `pyproject.toml`
 
 
-# Code Approach
+# Project Approach
 
 I wanted to make the code as versatile as possible, perhaps generalizing to other GFlowNet tasks like molecule generation. 
 
