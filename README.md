@@ -11,8 +11,7 @@ Use Python 3.10 or newer. Run these commands from this project folder:
 python -m venv .venv
 source .venv/bin/activate
 python -m pip install -e .
-python -m neural_networks_final_project.run verify
-python scripts/train.py --config configs/CHOOSE_YOUR_CONFIG_FILE
+python scripts/train.py --config configs/smoke_test.yaml
 ```
 
 On Windows, activate with `.venv\Scripts\activate` instead. 
