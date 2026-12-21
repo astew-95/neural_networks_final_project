@@ -61,6 +61,22 @@ Currently, Ising is the only `AssignmentTask` that has been implemented, however
 To define a new assignment task, you would also need to define a reward in `rewards/`, analagous to `rewards/spin_reward.py`. For example:
 
 ```
+def log_reward(spins, fields, couplings, model_type="ising"):
+    """
+    Spin Reward function
+    Ising: NxN Ising grid with periodic boundaries in both directions.
+    """
+    grid = spins.reshape(spins.shape[0], int(spins.shape[-1] ** 0.5), int(spins.shape[-1] ** 0.5))
+    neighbor_products = grid * ( grid.roll(-1, dims=-1) + grid.roll(-1, dims=-2)) # counts neighbors across rolling edges 
+    field_reward = (fields * spins).sum(-1)
+    interaction_reward = couplings * neighbor_products.sum(dim=(-2, -1))
+    # return energy which is a sum of field and energy neighbor interactions.  
+    return field_reward + interaction_reward
+```
+
+For molecule generation, you would create:
+
+```
 """rewards/molecule_reward.py"""
 
 def log_reward(molecules, condition=None):
