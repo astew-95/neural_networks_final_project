@@ -32,8 +32,8 @@ data:
   temperature:
     field: 0.0
     coupling: 1.0
-    train: [1.0, 1.5, 1.8, 2.2, 2.5, 3.0]
-    test: [1.6, 2.0, 2.3]
+    train: [ 1.5, 1.8, 2.2, 2.5, 3.0]
+    test: [1.0, 1.6, 2.0, 2.3]
 
 model:
   backbones: [fno, conditional_ffn]
