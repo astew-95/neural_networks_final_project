@@ -1,8 +1,7 @@
 # A 5x5 J / h holdout run.
 device: cpu
 threads: 1
-seeds:
-- 0
+seeds: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
 output_dir: results/runs/jl5x5
 task:
   name: spin_assignment
