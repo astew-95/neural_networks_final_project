@@ -1,5 +1,3 @@
-# Conditional and Fourier GFlowNet
-
 Generative Flow Networks (GFlowNets) are neural networks that learn to sample action values according to a probability distribution. In this project, I implement a conditional feed forward network (`conditional_ffn`) and a Fourier neural operator (`fno`) as the backbone of a GFlowNet and compare their performance on a fixed-order Ising Model sequence generation task to a traditional Generative Flow Network (`ffn`) on unseen energy conditions. The results show that new GflowNet architectures could provide promising new avenues for learning a family of reward functions or spatial arrangements.
 
 
