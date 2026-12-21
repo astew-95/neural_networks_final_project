@@ -13,11 +13,27 @@ Use Python 3.10 or newer. Run these commands from this project folder:
 python -m venv .venv
 source .venv/bin/activate
 python -m pip install -e .
-python -m cond_gfn.run verify
-python scripts/train.py --config configs/experiments/fixed_order_tb.yaml
+python -m neural_networks_final_project.run verify
+python scripts/train.py --config configs/CHOOSE_YOUR_CONFIG_FILE
 ```
 
-On Windows, activate with `.venv\Scripts\activate` instead. To run train.py with a single backbone: 
+On Windows, activate with `.venv\Scripts\activate` instead. 
+
+
+# Running Config Files
+
+Running config files is the recommended way to run the project. Config files contain all the information about a run and are located in `neural_networks_final_project/configs`. There is a helper bash script to run a config file. To run the smoke test config file, use 
+
+```
+chmod +x scripts/run_config.sh 
+bash scripts/run_config.sh  "CONFIG FILE"
+```
+
+
+
+# Use CLI Arguments and Defaults
+
+To run train.py with a single backbone using CLI arguments: 
 
 ```bash
 python scripts/train.py --steps 10 --seeds 7
@@ -26,7 +42,7 @@ python scripts/train.py --steps 10 --seeds 7 --backbones fno
 ```
 
 To launch from another folder you can pass the argument `--project-root /path/to/cond_gfn`.
-Dependencies are declared in `pyproject.toml`; exact installed versions and the
+Dependencies are declared in `pyproject.toml`
 
 
 # About Tasks
