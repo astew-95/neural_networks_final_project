@@ -43,7 +43,7 @@ Dependencies are declared in `pyproject.toml`
 
 # Code Approach
 
-I wanted to make the code as versatile as possible, perhaps generalizing to other tasks like molecule generation. 
+I wanted to make the code as versatile as possible, perhaps generalizing to other GFlowNet tasks like molecule generation. 
 
 The **Base Class for the GFlowNet Task** is very simple, and can be extended to other tasks:
 
