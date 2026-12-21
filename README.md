@@ -20,7 +20,7 @@ On Windows, activate with `.venv\Scripts\activate` instead.
 
 # Running Config Files
 
-Running config files is the recommended way to run the project. Config files contain all the information about a run and are located in `neural_networks_final_project/configs`. There is a helper bash script to run a config file. To run the smoke test config file, use 
+Running config files is the recommended way to run the project. Config files contain all the information about a run and are located in `neural_networks_final_project/configs`. There is a helper bash script to run a config file:
 
 ```
 chmod +x scripts/run_config.sh 
