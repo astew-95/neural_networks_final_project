@@ -1,8 +1,6 @@
 # Conditional GFlowNet and Neural Operators Code
 
-# Abstract
-
-Neural Networks have been utilized in the field of Reinforcement Learning to produce state of the art methods for selecting an action given previous state and action pairs, including methods like Q-Learning and Deep Reinforcement Learning. Recently, a new method for sampling action values according to a probability distribution is Generative Flow Networks (GFlowNets), which train by generating sequences and receiving a reward at the terminal state. In this paper, we implement a conditional feed forward network and a Fourier neural operator as the backbone of a GFlowNet and compare their performance on a fixed-order Ising Model sequence generation task to a traditional Generative Flow Network on unseen energy conditions. Our results show new GflowNet architectures could provide promising new avenues for learning a family of reward functions or spatial structures.
+Generative Flow Networks (GFlowNets) are neural networks that learn to sample action values according to a probability distribution. In this project, I implement a conditional feed forward network and a Fourier neural operator as the backbone of a GFlowNet and compare their performance on a fixed-order Ising Model sequence generation task to a traditional Generative Flow Network on unseen energy conditions. The results show that new GflowNet architectures could provide promising new avenues for learning a family of reward functions or spatial structures.
 
 
 ## Install and run
