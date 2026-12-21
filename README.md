@@ -84,7 +84,7 @@ def log_reward(molecules):
 
 ```
 
-Any task that has a class using the Base Class in `tasks/` and a defined reward function in `rewards/` integrates seamlessly into this code and can be tested with `cond_gfn`, `fno`, backbones, etc. 
+Any task that has a class using the Base Class in `tasks/` and a defined reward function in `rewards/` integrates seamlessly into this code and can be tested with `cond_gfn`, `fno`,`ffn`, backbones, etc. 
 
 # Implementation Details
 
