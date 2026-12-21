@@ -41,14 +41,14 @@ class BatchStream:
         self.num_conditions = next(iter(lengths))
         self.batch_size = batch_size
         self.sample_examples = sample_examples # Sample examples includes spin configurations for the selected conditions
-        self.batches_seen = 0  # Count how many batches
+        self.batches_seen = 0  # For counting how many batches
 
     def next(self):  # Create the next training batch.
         indices = torch.randint(self.num_conditions, (self.batch_size,), generator=self.generator)  # Randomly select condition indices, allowing repeats.
         conditions = {name: values[indices.to(values.device)] for name, values in self.conditions.items()}  # Select matching entries from every condition tensor.
         examples = self.sample_examples(conditions, self.generator)  # Generate complete spin configurations for the selected conditions
         self.batches_seen += 1  # Count how many batches
-        return examples, conditions  # Return the examples and their conditions.
+        return examples, conditions  
 
     def state_dict(self):
         return {"seed": self.seed, "batches_seen": self.batches_seen}
