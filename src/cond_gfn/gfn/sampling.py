@@ -34,7 +34,9 @@ def score_trajectory(policy, spins, fields, couplings, order=assignment_order):
 
 @torch.no_grad()
 def sample(policy, fields, couplings, generator, task=None, order=assignment_order):
-    """Generate sequentially; no reward evaluation or enumeration."""
+    """
+    Generate sequentially
+    """
     task = task if task is not None else SpinAssignment(fields.shape[1])
     spins, known_mask = task.initial_state(len(fields), fields.device)
     for site in order(fields.shape[1]):
