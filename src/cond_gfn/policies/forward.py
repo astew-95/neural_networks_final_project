@@ -12,5 +12,5 @@ class ForwardPolicy(nn.Module):
         return self.backbone(self.encoder(fields, couplings, partial_spins, known_mask))
 
     def value_distribution(self, fields, couplings, partial_spins, known_mask, site):
-        logits, _ = self(fields, couplings, partial_spins, known_mask)
+        logits, x = self(fields, couplings, partial_spins, known_mask)
         return Categorical(logits=logits[:, site])
