@@ -93,20 +93,10 @@ channels, etc. Their raw state dictionaries are available at `policy.backbone.st
 
 Defaults retain the original seeds, independent context RNGs, uniform terminal
 training examples, parameter-matching search, Adam settings, gradient clipping,
-five warmup updates on copied models, alternating execution order, held-out exact
-TV/KL evaluation, and sequential sampling benchmark. Generation does not enumerate
-states or evaluate rewards. Enumeration is used only for exact evaluation.
-
-With both backbones enabled, they receive identical minibatches. After equal-step
-training, the slower model's measured training time defines the common budget.
-Each model continues its own replayed stream until reaching that budget. One full
-optimizer step may overshoot it; measured times are saved. Set `training.equal_time`
-to `false` for equal-step training only. With one model, no extension is needed.
+ordering, and evaluation.
 
 Measured training time includes reward, forward, backward, clipping, and Adam;
-it excludes batch creation, warmup, evaluation, and serialization. Separate wall
-and exact-evaluation times are saved. Timing values can differ across machines
-and this refactor adds small Python coordination costs; it is not FLOP matching.
+it excludes batch creation, warmup, evaluation, and serialization.
 
 ## Run Outputs
 
