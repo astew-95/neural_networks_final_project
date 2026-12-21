@@ -27,9 +27,7 @@ chmod +x scripts/run_config.sh
 bash scripts/run_config.sh  smoke_test.yaml
 ```
 
-
-
-# Use CLI Arguments and Defaults
+## Use CLI Arguments and Defaults
 
 To run train.py with a single backbone using CLI arguments: 
 
@@ -43,7 +41,7 @@ To launch from another folder you can pass the argument `--project-root /path/to
 Dependencies are declared in `pyproject.toml`
 
 
-# About Tasks
+# Code Approach
 
 I wanted to make the code as versatile as possible, perhaps generalizing to other tasks like molecule generation. 
 
@@ -58,10 +56,9 @@ class AssignmentTask(Protocol):
     def is_terminal(self, known_mask): ...
 ```
 
-Currently, Ising is the only task that has been implemented, however this base class allows for 
-versatile tasks for the GFlowNet in the future, with seamless integration into the code, including potentially molecule generation. 
+Currently, Ising is the only `Task` that has been implemented, however this base class allows for  versatile tasks for the `GFlowNet` with seamless integration into the code. 
 
-You would also need to define molecule_reward.py in rewards/, analagous to `rewards/spin_reward.py`, for example:
+To define a new task, you would also need to define a reward in `rewards/`, analagous to `rewards/spin_reward.py`. For example:
 
 ```
 """rewards/molecule_reward.py"""
@@ -71,9 +68,9 @@ def log_reward(molecules, condition=None):
 
 ```
 
-Any Tasks that has a class inside tasks/ and a defined reward function should integrate seamlessly into this code and could be tested with cond_gfn, fno backbones, etc. 
+Any `Task` that has a class inside `tasks/` and a defined reward function in `rewards/` should integrate seamlessly into this code and can be tested with `cond_gfn`, `fno`, backbones, etc. 
 
-# Implementation Notes
+# Implementation Details
 
 * A context batch is `fields [batch, sites]` and `couplings [batch]`.
 * A state is `spins [batch, sites]` and `known_mask [batch, sites]`.
@@ -111,12 +108,11 @@ it excludes batch creation, warmup, evaluation, and serialization. Separate wall
 and exact-evaluation times are saved. Timing values can differ across machines
 and this refactor adds small Python coordination costs; it is not FLOP matching.
 
-## Outputs
+## Run Outputs
 
-The delivered `runs/` folder is empty. Each actual run creates a unique folder per
-seed with these outputs:
+Each run creates a unique folder in `runs/` per seed with these outputs:
 
-| File or directory | Contents |
+| Output File | Contents |
 |---|---|
 | `config.yaml` | Fully resolved configuration |
 | `metadata.json` | Software/device information, Git status, timing definition, MLP widths |
@@ -128,11 +124,13 @@ seed with these outputs:
 | `samples/` | Generated samples and exact distribution CSV for the first held-out context |
 | `figures/` | SVG of TV against updates and training time |
 
-Checkpoints contain model, optimizer, minibatch position, RNG states, step, timing,
+Checkpoints contain model, optimizer, minibatch label, RNG states, step, timing,
 and configuration. The stream restores its original SHA-256 digest by replaying
 the cheap minibatch generator. Low-level restoration functions are provided;
 automatic resumption of the full paired comparison is not implemented. Load only
 trusted checkpoints because Python RNG state requires pickle-compatible loading.
+
+## Evaluation
 
 Evaluate a checkpoint using its saved configuration and original held-out data:
 
