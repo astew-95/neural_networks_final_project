@@ -79,7 +79,7 @@ For molecule generation, you would create:
 ```
 """rewards/molecule_reward.py"""
 
-def log_reward(molecules, condition=None):
+def log_reward(molecules):
     # TOD0 : define log reward for molecule generation. 
 
 ```
