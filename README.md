@@ -56,9 +56,9 @@ class AssignmentTask(Protocol):
     def is_terminal(self, known_mask): ...
 ```
 
-Currently, Ising is the only `Task` that has been implemented, however this base class allows for  versatile tasks for the `GFlowNet` with seamless integration into the code. 
+Currently, Ising is the only `AssignmentTask` that has been implemented, however this base class allows for  versatile tasks for the `GFlowNet` with seamless integration into the current code. 
 
-To define a new task, you would also need to define a reward in `rewards/`, analagous to `rewards/spin_reward.py`. For example:
+To define a new assignment task, you would also need to define a reward in `rewards/`, analagous to `rewards/spin_reward.py`. For example:
 
 ```
 """rewards/molecule_reward.py"""
@@ -68,7 +68,7 @@ def log_reward(molecules, condition=None):
 
 ```
 
-Any `Task` that has a class inside `tasks/` and a defined reward function in `rewards/` should integrate seamlessly into this code and can be tested with `cond_gfn`, `fno`, backbones, etc. 
+Any task that has a class using the Base Class in `tasks/` and a defined reward function in `rewards/` integrates seamlessly into this code and can be tested with `cond_gfn`, `fno`, backbones, etc. 
 
 # Implementation Details
 
