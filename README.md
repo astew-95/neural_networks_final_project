@@ -26,7 +26,7 @@ Running config files is the recommended way to run the project. Config files con
 
 ```
 chmod +x scripts/run_config.sh 
-bash scripts/run_config.sh  "CONFIG FILE"
+bash scripts/run_config.sh  smoke_test.yaml
 ```
 
 
