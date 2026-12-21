@@ -91,10 +91,6 @@ channels, etc. Their raw state dictionaries are available at `policy.backbone.st
 
 ## Training and comparisons
 
-Defaults retain the original seeds, independent context RNGs, uniform terminal
-training examples, parameter-matching search, Adam settings, gradient clipping,
-ordering, and evaluation.
-
 Measured training time includes reward, forward, backward, clipping, and Adam;
 it excludes batch creation, warmup, evaluation, and serialization.
 
