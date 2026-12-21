@@ -7,7 +7,7 @@ Second cycle: 3x3, 10x10, 5x5
 
 Each call to next() returns the same (spins, conditions) structure as BatchStream, so training_step() can consume it unchanged. 
 
-The checkpoint methods reproduce the schedule and batches by replaying the stream, following your existing approach
+The checkpoint methods reproduce the schedule and batches by replaying the stream
 """
 import hashlib
 import torch
